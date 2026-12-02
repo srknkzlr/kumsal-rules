@@ -18,6 +18,13 @@ seçicileri burada güncellemek. Bayraklar (`flags`) bir özelliği uzaktan kapa
 | `serpListEnabled` | Köprü araması normal Google sayfasıyla açılır (sonuç listesi yok) |
 | `genericCaptureEnabled` | Arama motorundan tanınmayan siteye dokunuş yakalanmaz |
 | `smartPreviewEnabled` | Hiçbir bağlantı yakalanmaz (akıllı önizleme tamamen kapalı) |
+| `suggestionsEnabled` | Köprü öneri panelinde "Popüler şarkılar" (Deezer) gizli; istek yok, önbellek silinir (1.4.1+; anahtar yoksa açık) |
+
+## Öneri paneli bölümü (`suggestions`)
+
+"Popüler şarkılar" (Deezer açık API'si, uygulama 1.4.1+; eski sürümler bölümü yok sayar). Öneriler
+kullanıcının defterindeki sanatçılardan türer; defter boşsa `seedArtists[dil]`den günlük tohumla 3
+sanatçı alınır. Bölüm yoksa ya da bozuksa uygulama gömülü kopyayı kullanır.
 
 ## Hızlı Başlangıç bölümü (`quickstart`)
 
@@ -56,6 +63,8 @@ Alan ekleme/silme uygulama güncellemesi gerektirir (eski uygulamalar yeni şema
    (başlık, sanatçı, birkaç akor, kısa söz parçaları) karşılaştırır. Google için sabit sorguda
    asgari organik sonuç sayısına bakar.
    - Cloudflare doğrulaması ve Google izin/JavaScript sayfası **belirsiz** sayılır, hata değil.
+   - **Deezer** (`suggestions.deezer`): `search/artist?q=Duman` + `artist/{id}/top` → HTTP 200 ve ≥5
+     parça. Yalnız durum döner; tamir edilmez (Deezer verisi Claude'a GİTMEZ), kırıksa issue/bildirim.
    - **Hızlı Başlangıç liste sayfaları** (`quickstart.akorlab`, `quickstart.akorlar`,
      `quickstart.ug`): kategori adresi `rules.json → quickstart.locales`'ten okunur, `quickstart.sources`
      seçicileriyle asgari N şarkı satırı (fixtures `lists[].minSongs`) çıkarılabiliyor mu diye bakılır.

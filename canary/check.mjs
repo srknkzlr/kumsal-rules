@@ -9,6 +9,11 @@
 // explore) için kategori adresinden asgari N şarkı satırı çıkarılabiliyor mu diye bakılır; akorlab
 // listesi istemcide çizildiği için WKWebView çizicisiyle (canary/render.swift) okunur.
 //
+// Öneri paneli "Popüler şarkılar" (Deezer açık API'si, 1.4.1): `search/artist?q=Duman` → kimlik,
+// `artist/{id}/top` → HTTP 200 ve ≥5 parça. Sonuçta YALNIZ durum + neden döner, Deezer verisi
+// (html/gövde) taşınmaz — tamirci (fix.mjs) bu kontrole dokunmaz, Deezer verisi hiçbir AI/LLM'e
+// girdi olmaz; kırılırsa mevcut issue/bildirim akışı.
+//
 // Kullanım: node canary/check.mjs [--rules rules.json] [--only akorlar,quickstart.ug] [--snapshots dir] [--json]
 // Bu betik HİÇBİR dosyaya yazmaz.
 
@@ -234,6 +239,33 @@ export async function checkGoogle(rules, options = {}) {
   return { id: "google", status: reasons.length ? "fail" : "ok", reasons, html: page.html };
 }
 
+/** Deezer sağlık kontrolü (öneri paneli). Kill-switch kapalıysa (flags.suggestionsEnabled=false) atlanır. */
+export async function checkDeezer(rules, { snapshots } = {}) {
+  const id = "suggestions.deezer";
+  if (rules.flags?.suggestionsEnabled === false) return { id, status: "ok", reasons: ["kapalı (kill-switch)"] };
+  if (snapshots) return { id, status: "inconclusive", reasons: ["anlık görüntü kipinde ağ yok"] };
+  const api = "https://api.deezer.com";
+  const getJSON = async (url) => {
+    try {
+      const response = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(10000) });
+      const body = response.status === 200 ? await response.json() : null;
+      return { status: response.status, body };
+    } catch (error) {
+      return { status: 0, body: null };
+    }
+  };
+  const search = await getJSON(`${api}/search/artist?q=Duman&limit=1`);
+  if (search.status !== 200) return { id, status: "fail", reasons: [`search/artist HTTP ${search.status}`] };
+  if (search.body?.error) return { id, status: "fail", reasons: [`search/artist hata kodu ${search.body.error.code}`] };
+  const artistId = search.body?.data?.[0]?.id;
+  if (!artistId) return { id, status: "fail", reasons: ["search/artist sonuç yok (Duman)"] };
+  const top = await getJSON(`${api}/artist/${artistId}/top?limit=10`);
+  if (top.status !== 200) return { id, status: "fail", reasons: [`artist/top HTTP ${top.status}`] };
+  if (top.body?.error) return { id, status: "fail", reasons: [`artist/top hata kodu ${top.body.error.code}`] };
+  const count = (top.body?.data || []).filter((t) => t?.title && t?.artist?.name).length;
+  return { id, status: count >= 5 ? "ok" : "fail", reasons: count >= 5 ? [] : [`artist/top ${count} parça (< 5)`], count };
+}
+
 export async function runChecks(rules, { only, snapshots } = {}) {
   const results = [];
   for (const fixture of FIXTURES.sources) {
@@ -245,6 +277,9 @@ export async function runChecks(rules, { only, snapshots } = {}) {
     results.push(await checkList(rules, fixture, { snapshots }));
   }
   if (!only || only.includes("google")) results.push(await checkGoogle(rules, { snapshots }));
+  if (!only || only.includes("suggestions.deezer") || only.includes("suggestions")) {
+    results.push(await checkDeezer(rules, { snapshots }));
+  }
   return results;
 }
 

@@ -1,10 +1,11 @@
 {
-  "version": 2,
-  "updatedAt": "2026-11-19T12:00:00Z",
+  "version": 3,
+  "updatedAt": "2026-12-02T12:00:00Z",
   "flags": {
     "serpListEnabled": true,
     "genericCaptureEnabled": true,
-    "smartPreviewEnabled": true
+    "smartPreviewEnabled": true,
+    "suggestionsEnabled": true
   },
   "serp": {
     "resultContainer": "#rso",
@@ -85,6 +86,12 @@
         {"id": "country", "title": "Country", "url": "https://www.ultimate-guitar.com/explore?type[]=Chords&order=hitstotal_desc&genres[]=49", "source": "ug"},
         {"id": "90s", "title": "90s", "url": "https://www.ultimate-guitar.com/explore?type[]=Chords&order=hitstotal_desc&decade[]=1990", "source": "ug"}
       ]
+    }
+  },
+  "suggestions": {
+    "seedArtists": {
+      "tr": ["Barış Manço", "Sezen Aksu", "Duman", "Müslüm Gürses", "Teoman", "Neşet Ertaş", "Cem Karaca", "Şebnem Ferah", "MFÖ", "Tarkan", "Mor ve Ötesi", "Ajda Pekkan"],
+      "en": ["The Beatles", "Oasis", "Ed Sheeran", "Eagles", "Coldplay", "Bob Dylan", "Radiohead", "Taylor Swift", "Nirvana", "Fleetwood Mac", "John Mayer", "Pink Floyd"]
     }
   }
 }
