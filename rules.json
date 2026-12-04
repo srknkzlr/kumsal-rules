@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "updatedAt": "2026-12-02T12:00:00Z",
+  "version": 4,
+  "updatedAt": "2026-12-04T12:00:00Z",
   "flags": {
     "serpListEnabled": true,
     "genericCaptureEnabled": true,
@@ -93,5 +93,17 @@
       "tr": ["Barış Manço", "Sezen Aksu", "Duman", "Müslüm Gürses", "Teoman", "Neşet Ertaş", "Cem Karaca", "Şebnem Ferah", "MFÖ", "Tarkan", "Mor ve Ötesi", "Ajda Pekkan"],
       "en": ["The Beatles", "Oasis", "Ed Sheeran", "Eagles", "Coldplay", "Bob Dylan", "Radiohead", "Taylor Swift", "Nirvana", "Fleetwood Mac", "John Mayer", "Pink Floyd"]
     }
+  },
+  "review": {
+    "enabled": true,
+    "minimumDaysSinceFirstLaunch": 2,
+    "minimumUseCount": 2,
+    "minimumSongCount": 2,
+    "minimumFullTuneCount": 2,
+    "cooldownDays": 60,
+    "versionLockEnabled": true,
+    "settleDelaySeconds": 2,
+    "dismissTransitionAllowanceSeconds": 0.8,
+    "triggers": {"songSaved": true, "allStringsTuned": true}
   }
 }

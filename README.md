@@ -26,6 +26,37 @@ seçicileri burada güncellemek. Bayraklar (`flags`) bir özelliği uzaktan kapa
 kullanıcının defterindeki sanatçılardan türer; defter boşsa `seedArtists[dil]`den günlük tohumla 3
 sanatçı alınır. Bölüm yoksa ya da bozuksa uygulama gömülü kopyayı kullanır.
 
+## Puan isteği bölümü (`review`)
+
+App Store puan isteğinin (yalnız Apple'ın resmî `requestReview` API'si) eşikleri — uygulama 1.4.2+;
+eski sürümler bölümü yok sayar ve kendi sabitleriyle çalışır. Bölüm yoksa ya da bozuksa (tek bir
+alan aralık dışıysa bile) bölümün TAMAMI yok sayılır, uygulama aşağıdaki varsayılanları kullanır —
+köprü kuralları bundan etkilenmez. Eksik alan yalnız kendi varsayılanına düşer. Değişiklik bir
+sonraki tetikte geçerli olur.
+
+| Alan | Varsayılan | Aralık | Anlamı |
+|---|---|---|---|
+| `enabled` | `true` | — | **Kill-switch.** `false` → hiçbir istek gönderilmez, sinyal atılmaz |
+| `minimumDaysSinceFirstLaunch` | 2 | 0–365 | İlk açılıştan bu yana en az takvim günü |
+| `minimumUseCount` | 2 | 0–100 | En az kullanım (oturum) sayısı |
+| `minimumSongCount` | 2 | 0–100 | Etkileşim (VEYA): repertuvarda en az şarkı |
+| `minimumFullTuneCount` | 2 | 0–100 | Etkileşim (VEYA): en az tam akort |
+| `cooldownDays` | 60 | 0–730 | Son istekten bu yana en az gün |
+| `versionLockEnabled` | `true` | — | Aynı sürümde en çok bir istek; `false` → yalnız cooldown işler |
+| `settleDelaySeconds` | 2 | 0–10 | Tetikten sonra bekleme (sn) |
+| `dismissTransitionAllowanceSeconds` | 0.8 | 0–5 | Kayıt tetiğinde kapanma animasyonu payı (sn) |
+| `triggers.songSaved` | `true` | — | Tetik: önizleme → Kaydet |
+| `triggers.allStringsTuned` | `true` | — | Tetik: tüm teller akortlandı (kapalıyken de tam-akort sayacı artar) |
+
+- `0` geçerli bir değerdir: o koşulu fiilen kapatır (ör. `minimumSongCount: 0` → etkileşim koşulu
+  herkes için geçer; `cooldownDays: 0` + `versionLockEnabled: false` → her tetikte denenir).
+- **Apple sınırı:** panel kullanıcı başına 365 günde en çok 3 kez çıkar; gösterip göstermemeye
+  Apple karar verir. Bu yüzden `cooldownDays`'i ~120 günün altına indirmek gösterim sayısını
+  ARTIRMAZ, yalnız isteğin daha erken denenmesini sağlar.
+- Uzaktan yönetilMEYENLER (uygulama kodunda): oturum aralığı (30 dk; ipucu kurgusu da kullanır) ve
+  kullanıcıyı koruyan kurallar — ilk oturumda, karşılama ekranında ve oturumda hata varken sorulmaz.
+- Kanarya bu bölüme dokunmaz (kontrol de tamir de etmez).
+
 ## Hızlı Başlangıç bölümü (`quickstart`)
 
 Boş defteri dolduran "Hızlı Başlangıç" listelerinin yapılandırması (uygulama 1.4.0+; eski sürümler
