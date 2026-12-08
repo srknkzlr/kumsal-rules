@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "updatedAt": "2026-12-04T12:00:00Z",
+  "version": 5,
+  "updatedAt": "2026-12-08T12:00:00Z",
   "flags": {
     "serpListEnabled": true,
     "genericCaptureEnabled": true,
@@ -105,5 +105,14 @@
     "settleDelaySeconds": 2,
     "dismissTransitionAllowanceSeconds": 0.8,
     "triggers": {"songSaved": true, "allStringsTuned": true}
+  },
+  "update": {
+    "enabled": true,
+    "latestVersion": "1.4.2",
+    "minimumVersion": null,
+    "cooldownDays": 3,
+    "maxReminders": 1,
+    "settleDelaySeconds": 3,
+    "notes": {"tr": null, "en": null}
   }
 }

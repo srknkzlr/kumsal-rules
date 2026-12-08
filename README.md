@@ -57,6 +57,37 @@ sonraki tetikte geçerli olur.
   kullanıcıyı koruyan kurallar — ilk oturumda, karşılama ekranında ve oturumda hata varken sorulmaz.
 - Kanarya bu bölüme dokunmaz (kontrol de tamir de etmez).
 
+## Güncelleme uyarısı bölümü (`update`)
+
+Uygulama içi "Yeni sürüm var" uyarısı (sistem alert'i; "Güncelle" App Store sayfasını açar). En
+güncel sürüm bilgisi YALNIZ bu bölümden gelir (iTunes lookup yok). Bu özelliği içeren ilk sürümden
+(1.4.2 Build 64'ten sonraki ilk yayın) itibaren çalışır; eski sürümler bölümü yok sayar. Bölüm yoksa ya da bozuksa (tek bir alan
+aralık dışıysa bile) bölümün TAMAMI yok sayılır ve uyarı çıkmaz — köprü kuralları bundan etkilenmez.
+Eksik alan yalnız kendi varsayılanına düşer.
+
+| Alan | Varsayılan | Aralık | Anlamı |
+|---|---|---|---|
+| `enabled` | `true` | — | **Kill-switch.** `false` → hiçbir uyarı yok (zorunlu mod dahil), sinyal yok |
+| `latestVersion` | `null` | `x.y` / `x.y.z` | Mağazadaki en güncel sürüm. Uygulama sürümü bundan küçükse normal uyarı. `null` → normal uyarı yok |
+| `minimumVersion` | `null` | `x.y` / `x.y.z` | Uygulama sürümü bundan küçükse **zorunlu mod**: "Sonra" yok. `latestVersion`dan büyük olamaz. `null` → zorunlu mod yok |
+| `cooldownDays` | 3 | 0–60 | "Sonra"dan sonra tekrar hatırlatmadan önce beklenecek takvim günü |
+| `maxReminders` | 1 | 0–5 | Aynı `latestVersion` için ilk gösterimden sonra en fazla kaç hatırlatma (toplam = 1 + maxReminders) |
+| `settleDelaySeconds` | 3 | 0–15 | Uygulama öne gelip karşılama kapandıktan sonra bekleme (sn) |
+| `notes.tr` / `notes.en` | `null` | ≤ 200 karakter | İsteğe bağlı kısa "yenilikler" cümlesi; uygulama diline göre seçilir |
+
+- **Her yayından sonra:** sürüm App Store'da yayında ve App Store uygulamasında "Güncelle"
+  görünüyorsa (tercihen 1–2 gün sorunsuz gittikten sonra) `update.latestVersion` = yeni sürüm,
+  kökteki `version` +1, `updatedAt` güncellenir, push edilir. Uygulamalar 24 saat içinde çeker.
+- **Zorunlu mod:** kritik hatada `minimumVersion` = hatasız ilk sürüm. Altındaki sürümlerde uyarı
+  tek düğmelidir ("Güncelle") ve her öne gelişte yeniden çıkar; uygulama kilitlenmez.
+- **Susturmak:** `enabled: false`.
+- Yalnız mağaza kanalında gösterilir (App Store'dan kurulan mağaza derlemesi); TestFlight, geliştirme
+  ve kişisel derlemede ASLA. İlk oturumda, karşılama ekranında ve puan isteği / tanışma sahnesiyle
+  aynı oturumda çıkmaz (zorunlu mod yalnız karşılamayı bekler). Bu kurallar uygulama kodundadır.
+- Normal uyarı her `latestVersion` için bir kez + `cooldownDays` sonra en çok `maxReminders` kez
+  daha çıkar, sonra susar; `latestVersion` değişince sayaç sıfırlanır.
+- Kanarya bu bölüme dokunmaz (kontrol de tamir de etmez).
+
 ## Hızlı Başlangıç bölümü (`quickstart`)
 
 Boş defteri dolduran "Hızlı Başlangıç" listelerinin yapılandırması (uygulama 1.4.0+; eski sürümler
